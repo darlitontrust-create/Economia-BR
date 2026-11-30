@@ -57,7 +57,9 @@ body{font-family:var(--font-anthropic-sans)}
 .k-tiles9{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:var(--k-gap)}
 .k-tiles9 .k-tile-h{font-size:10.5px;letter-spacing:0}
 .k-tiles9 .k-tile-b{padding:8px 8px 9px}
-.k-emo{font-size:12px;line-height:1;vertical-align:-1px}
+.k-emo{font-size:15px;line-height:1;vertical-align:-2px;margin-right:3px;font-family:'Segoe UI Symbol','Segoe UI',Arial,sans-serif}
+.k-emo-good{color:#3ddc84}
+.k-emo-bad{color:#ff6b57}
 .k-tile{display:flex;flex-direction:column;min-width:0;text-decoration:none;color:inherit;border-radius:14px;overflow:hidden;border:1px solid #2f2f2f;background:#2f2f2f}
 a.k-tile{cursor:pointer}
 a.k-tile:hover{filter:brightness(1.04)}
