@@ -5,7 +5,7 @@ window.IE = (() => {
   const META = {centro: 3, piso: 1.5, teto: 4.5};
   const UNIT = {selic:'pct', selic_efetiva:'pct', ipca:'pct', ipca_12m:'pct', igpm:'pct', igpm_12m:'pct', dolar:'brl', dolar_mensal:'brl', desemprego:'pct1', ibcbr:'idx', divida_pib:'pct', endividamento:'pct', comprometimento:'pct'};
   // +1: subir é bom; -1: subir é ruim; 0: neutro
-  const GOOD = {selic:0, selic_efetiva:0, ipca:-1, ipca_12m:-1, igpm:-1, igpm_12m:-1, dolar:0, dolar_mensal:0, desemprego:-1, ibcbr:1, divida_pib:-1, endividamento:-1, comprometimento:-1};
+  const GOOD = {selic:-1, selic_efetiva:-1, ipca:-1, ipca_12m:-1, igpm:-1, igpm_12m:-1, dolar:-1, dolar_mensal:-1, desemprego:-1, ibcbr:1, divida_pib:-1, endividamento:-1, comprometimento:-1};
   const COR = {verde:'#0b8a46', verdeClaro:'#9ed2b8', amarelo:'#f5ecbf', salmao:'#ef9f84', vermelho:'#e0532b', barBom:'#9ed2b8', barRuim:'#f3b9a6', barNeutro:'#c3ccd4'};
   // Faixas de referência dos medidores (escolhidas para leitura rápida; ajuste à vontade)
   const GAUGES = {
