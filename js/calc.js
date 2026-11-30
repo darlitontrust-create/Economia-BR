@@ -1,7 +1,7 @@
 dash.calc('derivados', {
   inputs: ['mensal'],
   title: 'Variações calculadas',
-  description: 'IGP-M acumulado em 12 meses (composição das taxas mensais), IBC-Br em 12 meses e variação de cada indicador frente ao mês anterior.',
+  description: 'IGP-M acumulado em 12 meses (composição das taxas mensais), IBC-Br em 12 meses e variação de cada indicador frente ao mês anterior e ao mesmo mês do ano anterior.',
   fn: (mensal) => {
     const num = (v) => (v == null || v === '' || isNaN(+v)) ? null : +v;
     const r4 = (v) => v == null ? null : Math.round(v * 10000) / 10000;
@@ -24,6 +24,17 @@ dash.calc('derivados', {
     out.forEach((o, i) => {
       const p = i > 0 ? out[i - 1].igpm_12m : null;
       o.d_igpm_12m = p == null || o.igpm_12m == null ? null : r4(o.igpm_12m - p);
+    });
+    // Mesmo mês do ano anterior (ex.: set/2026 x set/2025), casado pela data e não pela posição
+    const porMes = new Map(rows.map((r) => [r.mes, r])), derMes = new Map(out.map((o) => [o.mes, o]));
+    const anoAnt = (mes) => (+mes.slice(0, 4) - 1) + mes.slice(4);
+    out.forEach((o) => {
+      const r = porMes.get(o.mes), b = porMes.get(anoAnt(o.mes)), bd = derMes.get(anoAnt(o.mes));
+      campos.forEach((k) => {
+        const a = b ? num(b[k]) : null, v = num(r[k]);
+        o['a_' + k] = a == null || v == null ? null : r4(emPct[k] ? (v / a - 1) * 100 : v - a);
+      });
+      o.a_igpm_12m = bd && bd.igpm_12m != null && o.igpm_12m != null ? r4(o.igpm_12m - bd.igpm_12m) : null;
     });
     return out;
   }
