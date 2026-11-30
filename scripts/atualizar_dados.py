@@ -9,7 +9,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 SERIES = {"selic": 4189, "ipca": 433, "ipca_12m": 13522, "igpm": 189, "dolar": 3698,
-          "desemprego": 24369, "ibcbr": 24364, "divida_pib": 13762}
+          "desemprego": 24369, "ibcbr": 24364, "divida_pib": 13762,
+          "endividamento": 29037, "comprometimento": 29034}
 DATA = Path(__file__).resolve().parent.parent / "data"
 BRT = timezone(timedelta(hours=-3))
 

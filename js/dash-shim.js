@@ -53,7 +53,7 @@
   }
 
   // ---------- Busca no Banco Central (API SGS) ----------
-  const SERIES = {selic: 4189, ipca: 433, ipca_12m: 13522, igpm: 189, dolar: 3698, desemprego: 24369, ibcbr: 24364, divida_pib: 13762};
+  const SERIES = {selic: 4189, ipca: 433, ipca_12m: 13522, igpm: 189, dolar: 3698, desemprego: 24369, ibcbr: 24364, divida_pib: 13762, endividamento: 29037, comprometimento: 29034};
   const p2 = (n) => String(n).padStart(2, '0');
   const fmtBR = (d) => `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()}`;
   const iso = (s) => s.slice(6, 10) + '-' + s.slice(3, 5) + '-' + s.slice(0, 2);

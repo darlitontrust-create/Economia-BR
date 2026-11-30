@@ -1,7 +1,7 @@
 # Economia Brasil | Indicadores
 
 Painel público com os principais indicadores econômicos do Brasil: Selic, IPCA, IGP-M, dólar,
-desemprego, atividade (IBC-Br) e dívida pública. Tem estado atual e histórico mês a mês de cada um.
+desemprego, atividade (IBC-Br), dívida pública, endividamento das famílias e comprometimento de renda. Tem estado atual e histórico mês a mês de cada um.
 
 Os dados vêm do **Sistema Gerenciador de Séries Temporais (SGS) do Banco Central**.
 
@@ -33,7 +33,7 @@ Qualquer pessoa com o link abre o painel, sem login.
 ## Estrutura
 
 ```
-index.html                 página do painel (capa + 8 telas)
+index.html                 página do painel (capa + 10 telas)
 css/style.css              visual (menu lateral, cartões, painéis, filtros, aviso)
 js/d3.min.js               biblioteca de gráficos (D3 v7)
 js/dash-shim.js            busca no Banco Central, cópia de reserva, aviso de atualização
@@ -58,6 +58,8 @@ assets/hero.svg            ilustração da capa
 | Taxa de desocupação (PNAD Contínua) | 24369 |
 | IBC-Br com ajuste sazonal | 24364 |
 | Dívida bruta do governo geral (% do PIB) | 13762 |
+| Endividamento das famílias (% da renda acumulada em 12 meses) | 29037 |
+| Comprometimento de renda das famílias com o serviço da dívida | 29034 |
 
 ## Testar no computador
 

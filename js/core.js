@@ -3,9 +3,9 @@ window.IE = (() => {
   const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
   // Faixa da meta de inflação do CMN (contínua): centro 3%, tolerância de 1,5 p.p.
   const META = {centro: 3, piso: 1.5, teto: 4.5};
-  const UNIT = {selic:'pct', selic_efetiva:'pct', ipca:'pct', ipca_12m:'pct', igpm:'pct', igpm_12m:'pct', dolar:'brl', dolar_mensal:'brl', desemprego:'pct1', ibcbr:'idx', divida_pib:'pct'};
+  const UNIT = {selic:'pct', selic_efetiva:'pct', ipca:'pct', ipca_12m:'pct', igpm:'pct', igpm_12m:'pct', dolar:'brl', dolar_mensal:'brl', desemprego:'pct1', ibcbr:'idx', divida_pib:'pct', endividamento:'pct', comprometimento:'pct'};
   // +1: subir é bom; -1: subir é ruim; 0: neutro
-  const GOOD = {selic:0, selic_efetiva:0, ipca:-1, ipca_12m:-1, igpm:-1, igpm_12m:-1, dolar:0, dolar_mensal:0, desemprego:-1, ibcbr:1, divida_pib:-1};
+  const GOOD = {selic:0, selic_efetiva:0, ipca:-1, ipca_12m:-1, igpm:-1, igpm_12m:-1, dolar:0, dolar_mensal:0, desemprego:-1, ibcbr:1, divida_pib:-1, endividamento:-1, comprometimento:-1};
   const COR = {verde:'#0b8a46', verdeClaro:'#9ed2b8', amarelo:'#f5ecbf', salmao:'#ef9f84', vermelho:'#e0532b', barBom:'#9ed2b8', barRuim:'#f3b9a6', barNeutro:'#c3ccd4'};
   // Faixas de referência dos medidores (escolhidas para leitura rápida; ajuste à vontade)
   const GAUGES = {
@@ -15,6 +15,8 @@ window.IE = (() => {
     dolar: {min: 4, max: 7, zonas: [[4, 5, 'verde'], [5, 5.5, 'verdeClaro'], [5.5, 6, 'amarelo'], [6, 6.5, 'salmao'], [6.5, 7, 'vermelho']]},
     desemprego: {min: 0, max: 14, zonas: [[0, 6, 'verde'], [6, 8, 'verdeClaro'], [8, 10, 'amarelo'], [10, 12, 'salmao'], [12, 14, 'vermelho']]},
     ibcbr: {min: -4, max: 6, zonas: [[-4, -2, 'vermelho'], [-2, 0, 'salmao'], [0, 1.5, 'amarelo'], [1.5, 3, 'verdeClaro'], [3, 6, 'verde']]},
+    endividamento: {min: 30, max: 60, zonas: [[30, 40, 'verde'], [40, 45, 'verdeClaro'], [45, 50, 'amarelo'], [50, 55, 'salmao'], [55, 60, 'vermelho']]},
+    comprometimento: {min: 15, max: 35, zonas: [[15, 20, 'verde'], [20, 24, 'verdeClaro'], [24, 27, 'amarelo'], [27, 30, 'salmao'], [30, 35, 'vermelho']]},
     divida_pib: {min: 60, max: 100, zonas: [[60, 70, 'verde'], [70, 75, 'verdeClaro'], [75, 80, 'amarelo'], [80, 90, 'salmao'], [90, 100, 'vermelho']]},
   };
   // Filtros de Ano e Mês (seleção múltipla; vazio = todos). Valem para gráficos e tabelas.

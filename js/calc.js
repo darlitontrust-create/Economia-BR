@@ -6,7 +6,7 @@ dash.calc('derivados', {
     const num = (v) => (v == null || v === '' || isNaN(+v)) ? null : +v;
     const r4 = (v) => v == null ? null : Math.round(v * 10000) / 10000;
     const rows = mensal.slice().sort((a, b) => (a.mes < b.mes ? -1 : 1));
-    const campos = ['selic', 'ipca', 'ipca_12m', 'igpm', 'dolar', 'desemprego', 'ibcbr', 'divida_pib'];
+    const campos = ['selic', 'ipca', 'ipca_12m', 'igpm', 'dolar', 'desemprego', 'ibcbr', 'divida_pib', 'endividamento', 'comprometimento'];
     const emPct = {dolar: true, ibcbr: true};
     const out = rows.map((r, i) => {
       const o = {mes: r.mes};
@@ -57,6 +57,8 @@ dash.calc('resumo', {
       resumir('ibcbr', serie(mensal, 'ibcbr'), true),
       resumir('divida_pib', serie(mensal, 'divida_pib')),
       resumir('selic_efetiva', serie(mensal, 'selic')),
+      resumir('endividamento', serie(mensal, 'endividamento')),
+      resumir('comprometimento', serie(mensal, 'comprometimento')),
     ];
     // Meta Selic: períodos de vigência das decisões do Copom
     const p = selicMeta.slice().sort((a, b) => (a.inicio < b.inicio ? -1 : 1)).map((r) => ({inicio: r.inicio, fim: r.fim, v: num(r.meta)}));
