@@ -13,6 +13,14 @@
     try { dash.setLink(id); } catch (e) {}
     const ativo = document.querySelector(`.k-item[data-goto='${id}'] .k-lbl`), mp = document.getElementById('k-mpage');
     if (mp) mp.textContent = ativo && id !== 'capa' ? ativo.textContent : '';
+    // Símbolo da barra do celular: o mesmo do botão da página (na capa, o símbolo do painel)
+    const mi = document.getElementById('k-mico');
+    if (mi) {
+      if (!mi.dataset.padrao) mi.dataset.padrao = mi.innerHTML;
+      const ico = id !== 'capa' && document.querySelector(`.k-item[data-goto='${id}'] .k-ico svg`);
+      mi.innerHTML = ico ? ico.outerHTML : mi.dataset.padrao;
+      mi.classList.toggle('k-mico-pg', !!ico);
+    }
     menuMobile(false);
     if (rolar) window.scrollTo({top: 0, behavior: 'auto'});
   };
