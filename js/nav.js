@@ -11,8 +11,25 @@
       if (b.dataset.goto === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     try { dash.setLink(id); } catch (e) {}
-    if (rolar) { const root = document.getElementById('dash-root'); if (root && root.scrollIntoView) root.scrollIntoView({block: 'start'}); }
+    const ativo = document.querySelector(`.k-item[data-goto='${id}'] .k-lbl`), mp = document.getElementById('k-mpage');
+    if (mp) mp.textContent = ativo ? ativo.textContent : '';
+    menuMobile(false);
+    if (rolar) window.scrollTo({top: 0, behavior: 'auto'});
   };
+  // Menu lateral como gaveta no celular
+  const wrap = document.querySelector('.k-wrap'), burger = document.getElementById('k-burger'), scrim = document.getElementById('k-scrim');
+  function menuMobile(abrir) {
+    if (!wrap) return;
+    wrap.classList.toggle('k-nav-open', abrir);
+    if (burger) { burger.setAttribute('aria-expanded', abrir ? 'true' : 'false'); burger.setAttribute('aria-label', abrir ? 'Fechar menu' : 'Abrir menu'); }
+    if (scrim) scrim.hidden = !abrir;
+    document.body.classList.toggle('k-travado', abrir);
+  }
+  if (burger) burger.addEventListener('click', () => menuMobile(!wrap.classList.contains('k-nav-open')));
+  if (scrim) scrim.addEventListener('click', () => menuMobile(false));
+  // Em telas de toque não existe Ctrl: cada toque soma ou tira da seleção
+  const toque = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  if (toque) document.querySelectorAll('.k-hint').forEach((h) => { h.textContent = 'Toque para marcar ou desmarcar'; });
   const fecharTodos = () => {
     document.querySelectorAll('.k-pop').forEach((p) => { p.hidden = true; });
     document.querySelectorAll('.k-sbtn').forEach((b) => b.setAttribute('aria-expanded', 'false'));
@@ -64,7 +81,7 @@
       // Clique: escolhe só este item (de novo: volta a Todos). Ctrl/Cmd + clique: soma ou tira da seleção
       const kind = opt.closest('[data-slicer]').dataset.slicer;
       const s = new Set(IE.getSel(kind));
-      const multi = ev.ctrlKey || ev.metaKey;
+      const multi = ev.ctrlKey || ev.metaKey || toque;
       const vals = opt.dataset.v === 'todos' ? null : opt.dataset.tri ? TRI[opt.dataset.tri] : [opt.dataset.v];
       let novo;
       if (!vals) novo = new Set();
@@ -86,7 +103,7 @@
     ev.preventDefault();
     mostrar(alvo.dataset.goto, true);
   });
-  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') fecharTodos(); });
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { fecharTodos(); menuMobile(false); } });
   window.addEventListener('beforeprint', () => document.querySelectorAll('.k-page').forEach((s) => { s.hidden = false; }));
   window.addEventListener('afterprint', () => mostrar(atual, false));
   window.IEnav = {aplicar};

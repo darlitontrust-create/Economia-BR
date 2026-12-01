@@ -112,6 +112,14 @@ window.IE = (() => {
   }
 
   // Colunas + linha opcional. o.topo = rótulo das colunas fora, acima da coluna
+  // Altura dos gráficos: aproveita telas altas no computador e fica compacta no celular
+  function altura() {
+    const w = window.innerWidth || 1200, h = window.innerHeight || 800;
+    if (w < 600) return 240;
+    if (w < 1100) return 280;
+    return Math.round(Math.max(280, Math.min(460, h * 0.3)));
+  }
+
   function combo(el, o) {
     el.replaceChildren();
     const B = o.barras, L = o.linha;
@@ -119,7 +127,7 @@ window.IE = (() => {
     if (L) L.pts.forEach((p) => xsSet.add(+p.x));
     const xs = Array.from(xsSet).sort((a, b) => a - b);
     if (!xs.length) { vazio(el, 'Sem dados para o filtro escolhido'); return; }
-    const W = Math.max(220, el.clientWidth || 600), H = o.h || 300;
+    const W = Math.max(220, el.clientWidth || 600), H = o.h || altura();
     const mt = 14, mb = 30, ml = 4, mr = 4, ih = H - mt - mb;
     const svg = d3.select(el).append('svg').attr('width', '100%').attr('height', H)
       .attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', o.label || '');
@@ -173,7 +181,7 @@ window.IE = (() => {
     el.replaceChildren();
     const P = o.pts;
     if (!P.length) { vazio(el, 'Sem dados para o filtro escolhido'); return; }
-    const W = Math.max(220, el.clientWidth || 600), H = o.h || 300;
+    const W = Math.max(220, el.clientWidth || 600), H = o.h || altura();
     const mt = 16, mb = 30, ml = 22, mr = 22, ih = H - mt - mb;
     const svg = d3.select(el).append('svg').attr('width', '100%').attr('height', H)
       .attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', o.label || '');
@@ -184,7 +192,10 @@ window.IE = (() => {
     const tw = medir(svg, textos) + 14;
     const xlw = medir(svg, [o.daily ? '00/00' : 'mmm/00'], 'k-xlbl') + 10;
     const sX = Math.max(1, Math.ceil(xlw / step));
-    const alterna = tw > step;
+    // Em telas estreitas mostra um rótulo a cada N pontos (sempre o último) para não sobrepor
+    const sL = tw <= 2 * step ? 1 : Math.ceil(tw / step);
+    const mostraL = (i) => (xs.length - 1 - i) % sL === 0;
+    const alterna = sL === 1 && tw > step;
     let lo = d3.min(P, (p) => p.y), hi = d3.max(P, (p) => p.y);
     if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
     const pad = (hi - lo) * 0.12;
@@ -201,7 +212,7 @@ window.IE = (() => {
     svg.append('g').selectAll('circle').data(P).join('circle').attr('cx', xp).attr('cy', (p) => y(p.y))
       .attr('r', 4).style('fill', '#fff').style('stroke', '#1f1f1f').attr('stroke-width', 2);
     const gp = svg.append('g');
-    P.forEach((p, i) => pill(gp, xp(p), y(p.y) - (alterna && i % 2 ? 32 : 15), curto(p.y, o.unit), true));
+    P.forEach((p, i) => { if (mostraL(i)) pill(gp, xp(p), y(p.y) - (alterna && (xs.length - 1 - i) % 2 ? 32 : 15), curto(p.y, o.unit), true); });
     const xl = o.daily ? shortDay : shortMonth;
     xs.forEach((t, i) => {
       if ((xs.length - 1 - i) % sX === 0) svg.append('text').attr('class', 'k-xlbl').attr('x', x(t)).attr('y', H - mb + 17).attr('text-anchor', 'middle').text(xl(new Date(t)));
@@ -214,7 +225,7 @@ window.IE = (() => {
     el.replaceChildren();
     if (!cfg) return;
     const W = Math.max(180, el.clientWidth || 300);
-    const r = Math.max(70, Math.min(W / 2 - 34, 150));
+    const r = Math.max(70, Math.min(W / 2 - 34, (window.innerWidth || 0) >= 1900 ? 185 : (window.innerWidth || 1000) < 600 ? 105 : 150));
     const H = r + 34;
     const svg = d3.select(el).append('svg').attr('width', '100%').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`)
       .attr('role', 'img').attr('aria-label', label + (isNum(v) ? ': ' + fmt(v, unit) : ''));
