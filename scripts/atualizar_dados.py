@@ -10,7 +10,7 @@ from pathlib import Path
 
 SERIES = {"selic": 4189, "ipca": 433, "ipca_12m": 13522, "igpm": 189, "dolar": 3698,
           "desemprego": 24369, "ibcbr": 24364, "divida_pib": 13762,
-          "endividamento": 29037, "comprometimento": 29034}
+          "endividamento": 29037, "comprometimento": 29034, "caged": 28763}
 DATA = Path(__file__).resolve().parent.parent / "data"
 BRT = timezone(timedelta(hours=-3))
 
@@ -37,10 +37,18 @@ def main():
 
     por_mes = {}
     for campo, cod in SERIES.items():
-        for o in sgs(cod, ini, hoje):
+        # Caged começa um mês antes para calcular o saldo do primeiro mês
+        inicio = ini.replace(year=ini.year - 1, month=12) if campo == "caged" else ini
+        for o in sgs(cod, inicio, hoje):
             m = iso(o["data"])[:7]
             por_mes.setdefault(m, {"mes": m})[campo] = float(o["valor"])
-    mensal = [por_mes[m] for m in sorted(por_mes)]
+    # Saldo do Caged = estoque do mês - estoque do mês anterior
+    meses = sorted(por_mes)
+    for a, m in zip(meses, meses[1:]):
+        if por_mes[m].get("caged") is not None and por_mes[a].get("caged") is not None:
+            por_mes[m]["caged_saldo"] = por_mes[m]["caged"] - por_mes[a]["caged"]
+    m_ini = f"{ini:%Y-%m}"
+    mensal = [por_mes[m] for m in meses if m >= m_ini]
 
     periodos = []
     for o in sgs(432, ini, hoje):

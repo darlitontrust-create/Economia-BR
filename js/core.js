@@ -3,9 +3,9 @@ window.IE = (() => {
   const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
   // Faixa da meta de inflação do CMN (contínua): centro 3%, tolerância de 1,5 p.p.
   const META = {centro: 3, piso: 1.5, teto: 4.5};
-  const UNIT = {selic:'pct', selic_efetiva:'pct', ipca:'pct', ipca_12m:'pct', igpm:'pct', igpm_12m:'pct', dolar:'brl', dolar_mensal:'brl', desemprego:'pct1', ibcbr:'idx', divida_pib:'pct', endividamento:'pct', comprometimento:'pct'};
+  const UNIT = {selic:'pct', selic_efetiva:'pct', ipca:'pct', ipca_12m:'pct', igpm:'pct', igpm_12m:'pct', dolar:'brl', dolar_mensal:'brl', desemprego:'pct1', ibcbr:'idx', divida_pib:'pct', endividamento:'pct', comprometimento:'pct', caged:'mi', caged_saldo:'mil', caged_12m:'mil', caged_cresc:'pct'};
   // +1: subir é bom; -1: subir é ruim; 0: neutro
-  const GOOD = {selic:-1, selic_efetiva:-1, ipca:-1, ipca_12m:-1, igpm:-1, igpm_12m:-1, dolar:-1, dolar_mensal:-1, desemprego:-1, ibcbr:1, divida_pib:-1, endividamento:-1, comprometimento:-1};
+  const GOOD = {selic:-1, selic_efetiva:-1, ipca:-1, ipca_12m:-1, igpm:-1, igpm_12m:-1, dolar:-1, dolar_mensal:-1, desemprego:-1, ibcbr:1, divida_pib:-1, endividamento:-1, comprometimento:-1, caged:1, caged_saldo:1, caged_12m:1, caged_cresc:1};
   const COR = {verde:'#0b8a46', verdeClaro:'#9ed2b8', amarelo:'#f5ecbf', salmao:'#ef9f84', vermelho:'#e0532b', barBom:'#9ed2b8', barRuim:'#f3b9a6', barNeutro:'#c3ccd4'};
   // Faixas de referência dos medidores (escolhidas para leitura rápida; ajuste à vontade)
   const GAUGES = {
@@ -16,6 +16,7 @@ window.IE = (() => {
     desemprego: {min: 0, max: 14, zonas: [[0, 6, 'verde'], [6, 8, 'verdeClaro'], [8, 10, 'amarelo'], [10, 12, 'salmao'], [12, 14, 'vermelho']]},
     ibcbr: {min: -4, max: 6, zonas: [[-4, -2, 'vermelho'], [-2, 0, 'salmao'], [0, 1.5, 'amarelo'], [1.5, 3, 'verdeClaro'], [3, 6, 'verde']]},
     endividamento: {min: 30, max: 60, zonas: [[30, 40, 'verde'], [40, 45, 'verdeClaro'], [45, 50, 'amarelo'], [50, 55, 'salmao'], [55, 60, 'vermelho']]},
+    caged_cresc: {min: -2, max: 5, zonas: [[-2,0,'vermelho'],[0,1,'salmao'],[1,2,'amarelo'],[2,3,'verdeClaro'],[3,5,'verde']]},
     comprometimento: {min: 15, max: 35, zonas: [[15, 20, 'verde'], [20, 24, 'verdeClaro'], [24, 27, 'amarelo'], [27, 30, 'salmao'], [30, 35, 'vermelho']]},
     divida_pib: {min: 60, max: 100, zonas: [[60, 70, 'verde'], [70, 75, 'verdeClaro'], [75, 80, 'amarelo'], [80, 90, 'salmao'], [90, 100, 'vermelho']]},
   };
@@ -29,13 +30,17 @@ window.IE = (() => {
     if (unit === 'pct') return f2(v) + '%';
     if (unit === 'pct1') return f1(v) + '%';
     if (unit === 'brl') return 'R$ ' + f2(v);
+    if (unit === 'mi') return f2(v / 1e6) + ' mi';
+    if (unit === 'mil') return (v > 0.5 ? '+' : v < -0.5 ? '−' : '') + f1(Math.abs(v) / 1e3) + ' mil';
     return f2(v);
   }
-  const varKind = (unit) => (unit === 'brl' || unit === 'idx') ? 'pct' : 'pp';
+  const varKind = (unit) => (unit === 'brl' || unit === 'idx' || unit === 'mi') ? 'pct' : unit === 'mil' ? 'mil' : 'pp';
   function fmtVar(v, kind) {
     if (!isNum(v)) return '—';
     v = +v;
-    const s = (v > 0.00005 ? '+' : v < -0.00005 ? '−' : '') + f2(Math.abs(v));
+    const sg = v > 0.00005 ? '+' : v < -0.00005 ? '−' : '';
+    if (kind === 'mil') return sg + f1(Math.abs(v) / 1e3) + ' mil';
+    const s = sg + f2(Math.abs(v));
     return kind === 'pct' ? s + '%' : s + ' p.p.';
   }
   const fmtAny = (v, u) => (u && u.indexOf('var-') === 0 ? fmtVar(v, u.slice(4)) : fmt(v, u));
@@ -44,6 +49,8 @@ window.IE = (() => {
     if (u && u.indexOf('var-') === 0) return fmtVar(v, u.slice(4));
     if (u === 'pct1') return f1(+v) + '%';
     if (u === 'pct') return f2(+v) + '%';
+    if (u === 'mil') return (+v > 0.5 ? '+' : +v < -0.5 ? '−' : '') + f1(Math.abs(+v) / 1e3);
+    if (u === 'mi') return f2(+v / 1e6);
     return f2(+v);
   }
   function tickFmt(v, unit) {

@@ -6,8 +6,9 @@ dash.calc('derivados', {
     const num = (v) => (v == null || v === '' || isNaN(+v)) ? null : +v;
     const r4 = (v) => v == null ? null : Math.round(v * 10000) / 10000;
     const rows = mensal.slice().sort((a, b) => (a.mes < b.mes ? -1 : 1));
-    const campos = ['selic', 'ipca', 'ipca_12m', 'igpm', 'dolar', 'desemprego', 'ibcbr', 'divida_pib', 'endividamento', 'comprometimento'];
+    const campos = ['selic', 'ipca', 'ipca_12m', 'igpm', 'dolar', 'desemprego', 'ibcbr', 'divida_pib', 'endividamento', 'comprometimento', 'caged'];
     const emPct = {dolar: true, ibcbr: true};
+    const emPctAno = {dolar: true, ibcbr: true};
     const out = rows.map((r, i) => {
       const o = {mes: r.mes};
       const janela = i >= 11 ? rows.slice(i - 11, i + 1).map((x) => num(x.igpm)) : null;
@@ -32,7 +33,7 @@ dash.calc('derivados', {
       const r = porMes.get(o.mes), b = porMes.get(anoAnt(o.mes)), bd = derMes.get(anoAnt(o.mes));
       campos.forEach((k) => {
         const a = b ? num(b[k]) : null, v = num(r[k]);
-        o['a_' + k] = a == null || v == null ? null : r4(emPct[k] ? (v / a - 1) * 100 : v - a);
+        o['a_' + k] = a == null || v == null ? null : r4(emPctAno[k] ? (v / a - 1) * 100 : v - a);
       });
       o.a_igpm_12m = bd && bd.igpm_12m != null && o.igpm_12m != null ? r4(o.igpm_12m - bd.igpm_12m) : null;
     });
@@ -70,7 +71,15 @@ dash.calc('resumo', {
       resumir('selic_efetiva', serie(mensal, 'selic')),
       resumir('endividamento', serie(mensal, 'endividamento')),
       resumir('comprometimento', serie(mensal, 'comprometimento')),
+      resumir('caged', serie(mensal, 'caged'), true),
+      resumir('caged_saldo', serie(mensal, 'caged_saldo')),
     ];
+    // Emprego formal (Novo Caged): saldo acumulado em 12 meses e crescimento do estoque em 12 meses
+    const cg = out.find((x) => x.id === 'caged');
+    if (cg && cg.valor != null) {
+      out.push({id: 'caged_12m', valor: cg.a12 == null ? null : cg.valor - cg.a12, ref: cg.ref, var12: cg.var12});
+      out.push({id: 'caged_cresc', valor: cg.var12, ref: cg.ref});
+    }
     // Meta Selic: períodos de vigência das decisões do Copom
     const p = selicMeta.slice().sort((a, b) => (a.inicio < b.inicio ? -1 : 1)).map((r) => ({inicio: r.inicio, fim: r.fim, v: num(r.meta)}));
     if (p.length) {

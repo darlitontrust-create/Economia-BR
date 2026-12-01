@@ -53,7 +53,7 @@
   }
 
   // ---------- Busca no Banco Central (API SGS) ----------
-  const SERIES = {selic: 4189, ipca: 433, ipca_12m: 13522, igpm: 189, dolar: 3698, desemprego: 24369, ibcbr: 24364, divida_pib: 13762, endividamento: 29037, comprometimento: 29034};
+  const SERIES = {selic: 4189, ipca: 433, ipca_12m: 13522, igpm: 189, dolar: 3698, desemprego: 24369, ibcbr: 24364, divida_pib: 13762, endividamento: 29037, comprometimento: 29034, caged: 28763};
   const p2 = (n) => String(n).padStart(2, '0');
   const fmtBR = (d) => `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()}`;
   const iso = (s) => s.slice(6, 10) + '-' + s.slice(3, 5) + '-' + s.slice(0, 2);
@@ -74,7 +74,8 @@
     const ini = new Date(hoje.getFullYear() - 2, 0, 1);
     const dIni = new Date(hoje); dIni.setDate(dIni.getDate() - 45);
     const [mensais, meta, diario] = await Promise.all([
-      Promise.all(Object.entries(SERIES).map(async ([k, c]) => [k, await sgs(c, ini, hoje)])),
+      // Caged começa um mês antes para calcular o saldo do primeiro mês
+      Promise.all(Object.entries(SERIES).map(async ([k, c]) => [k, await sgs(c, k === 'caged' ? new Date(ini.getFullYear() - 1, 11, 1) : ini, hoje)])),
       sgs(432, ini, hoje),
       sgs(1, dIni, hoje),
     ]);
@@ -83,6 +84,14 @@
       const m = iso(o.data).slice(0, 7);
       (porMes[m] = porMes[m] || {mes: m})[k] = +o.valor;
     }));
+    // Saldo do Caged = estoque do mês − estoque do mês anterior
+    const mesesOrd = Object.keys(porMes).sort();
+    mesesOrd.forEach((m, i) => {
+      const a = i > 0 ? porMes[mesesOrd[i - 1]].caged : null, v = porMes[m].caged;
+      if (v != null && a != null) porMes[m].caged_saldo = v - a;
+    });
+    const mIni = `${ini.getFullYear()}-${p2(ini.getMonth() + 1)}`;
+    mesesOrd.forEach((m) => { if (m < mIni) delete porMes[m]; });
     const periodos = [];
     meta.forEach((o) => {
       const d = iso(o.data), v = +o.valor, u = periodos[periodos.length - 1];
