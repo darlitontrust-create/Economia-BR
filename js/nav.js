@@ -12,7 +12,7 @@
     });
     try { dash.setLink(id); } catch (e) {}
     const ativo = document.querySelector(`.k-item[data-goto='${id}'] .k-lbl`), mp = document.getElementById('k-mpage');
-    if (mp) mp.textContent = ativo ? ativo.textContent : '';
+    if (mp) mp.textContent = ativo && id !== 'capa' ? ativo.textContent : '';
     menuMobile(false);
     if (rolar) window.scrollTo({top: 0, behavior: 'auto'});
   };
